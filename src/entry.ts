@@ -88,8 +88,10 @@ export function apply(ctx: PluginCtx): void {
 	};
 	ctx.slots.inject("settings.plugin.item", () => ctx.slots.register({
 		name: "settings.plugin.item",
-		id: "background",
-		order: 0,
+		// rc7 contract: the slot is KEYED by the settings namespace the card
+		// edits — the server half registers "background" (lib/index.js), and
+		// the Plugins tab dispatches cards only for served namespaces.
+		key: "background",
 		locale: SETTINGS_NS,
 		store,
 		inject: injected
