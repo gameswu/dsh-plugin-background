@@ -45,7 +45,7 @@ await build({
 		"react",
 		"react/jsx-runtime",
 		"@deepseek-ai/dsh-client-ui-primitives",
-		"@deepseek-ai/dsh-client-runtime/client"
+		"@deepseek-ai/dsh-client-store"
 	],
 	banner: { js: banner },
 	footer: { js: footer },

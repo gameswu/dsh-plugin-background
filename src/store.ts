@@ -3,7 +3,7 @@
  * The plugin's change listener is the only writer; the section reads it via
  * the composed useStore prop.
  */
-import { defineStore } from "@deepseek-ai/dsh-client-runtime/client";
+import { defineStore } from "@deepseek-ai/dsh-client-store";
 import { DEFAULT_STATE } from "./constants";
 import { freshState } from "./persistence";
 import type { AreaConfig, BackgroundSnapshot, SurfaceId, SurfaceMeta } from "./types";

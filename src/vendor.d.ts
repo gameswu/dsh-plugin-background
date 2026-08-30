@@ -30,7 +30,7 @@ declare module "@deepseek-ai/dsh-client-ui-primitives" {
 	export function IconChevronDownOutline14(props: Record<string, any>): any;
 }
 
-declare module "@deepseek-ai/dsh-client-runtime/client" {
+declare module "@deepseek-ai/dsh-client-store" {
 	export interface StoreHandle {
 		spec: unknown;
 		create(scopeKey?: string): any;
