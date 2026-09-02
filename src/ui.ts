@@ -4,8 +4,13 @@
  * detailed parameters, per-image opacity/blur), playback controls, and local
  * file/folder picking.
  */
-import { jsx, jsxs, Fragment } from "react/jsx-runtime";
+import { jsx, jsxs, Fragment } from "./react-jsx";
 import { useEffect, useState } from "react";
+import type {
+	DragEvent as ReactDragEvent,
+	KeyboardEvent as ReactKeyboardEvent,
+	MouseEvent as ReactMouseEvent
+} from "react";
 import { Button, IconChevronDownOutline14, Input } from "@deepseek-ai/dsh-client-ui-primitives";
 import { MODES, REPEATS, parseImageList, imageOfUrl } from "./constants";
 import { importPickedFiles, pickFiles } from "./files";
@@ -31,14 +36,14 @@ const DSHBG_MIME = "application/x-dshbg";
 
 /** True when the drag carries a background-surface payload. Safe to call in
  * `dragover`/`dragenter` (types are readable; getData is not). */
-export function hasDshbgPayload(event: DragEvent): boolean {
+export function hasDshbgPayload(event: ReactDragEvent): boolean {
 	const types = event.dataTransfer?.types;
 	if (types === undefined || types === null) return false;
 	return Array.from(types).includes(DSHBG_MIME);
 }
 
 /** Parse the drag payload from `dataTransfer` (works in `drop` everywhere). */
-export function readDragPayload(event: DragEvent): DragPayload | null {
+export function readDragPayload(event: ReactDragEvent): DragPayload | null {
 	try {
 		const raw = event.dataTransfer?.getData(DSHBG_MIME);
 		if (raw === undefined || raw === "") return null;
@@ -130,7 +135,7 @@ function StripItem(props: {
 					type: "button",
 					className: "dshbg-thumbDel",
 					"aria-label": t("img.remove"),
-					onClick: (event: MouseEvent) => {
+					onClick: (event: ReactMouseEvent) => {
 						event.stopPropagation();
 						onRemove(index);
 					},
@@ -162,7 +167,7 @@ function DetailField(props: {
 				value: draft,
 				onChange: (event: { target: { value: string } }) => setDraft(event.target.value),
 				onBlur: () => onCommit(draft),
-				onKeyDown: (event: KeyboardEvent) => {
+				onKeyDown: (event: ReactKeyboardEvent) => {
 					if (event.key === "Enter") (event.currentTarget as HTMLInputElement).blur();
 				}
 			})
@@ -194,7 +199,7 @@ function NumberField(props: {
 				value: draft,
 				onChange: (event: { target: { value: string } }) => setDraft(event.target.value),
 				onBlur: () => onCommit(Number(draft)),
-				onKeyDown: (event: KeyboardEvent) => {
+				onKeyDown: (event: ReactKeyboardEvent) => {
 					if (event.key === "Enter") (event.currentTarget as HTMLInputElement).blur();
 				}
 			})
@@ -495,7 +500,7 @@ export function BackgroundSection(props: BackgroundSectionProps) {
 						placeholder: t("add.placeholder"),
 						value: urlDraft,
 						onChange: (event: { target: { value: string } }) => setUrlDraft(event.target.value),
-						onKeyDown: (event: KeyboardEvent) => {
+						onKeyDown: (event: ReactKeyboardEvent) => {
 							if (event.key === "Enter") {
 								applyAdd(parseImageList(urlDraft).map(imageOfUrl));
 								setUrlDraft("");
@@ -550,10 +555,10 @@ export function BackgroundSection(props: BackgroundSectionProps) {
 			/* ---- surface list ---- */
 			jsx("div", {
 				className: `dshbg-surfaces${drag?.kind === "member" ? " dshbg-dragOut" : ""}`,
-				onDragOver: (event: DragEvent) => {
+				onDragOver: (event: ReactDragEvent) => {
 					if (hasDshbgPayload(event)) event.preventDefault();
 				},
-				onDrop: (event: DragEvent) => {
+				onDrop: (event: ReactDragEvent) => {
 					event.preventDefault();
 					handleDropOutside(readDragPayload(event));
 				},
@@ -579,13 +584,13 @@ export function BackgroundSection(props: BackgroundSectionProps) {
 									draggable,
 									className: `dshbg-surfaceRow${isTab ? " dshbg-indent" : ""}${id === focusSurface ? " dshbg-focused" : ""}${meta?.available === false ? " dshbg-unavailable" : ""}${inGroup ? " dshbg-ingroup" : ""}${isDropTargetRow ? " dshbg-dropTarget" : ""}${isGroup ? " dshbg-groupRow" : ""}`,
 									onClick: () => setFocus(id),
-									onKeyDown: (event: KeyboardEvent) => {
+									onKeyDown: (event: ReactKeyboardEvent) => {
 										if (event.key === "Enter" || event.key === " ") {
 											event.preventDefault();
 											setFocus(id);
 										}
 									},
-									onDragStart: (event: DragEvent) => {
+									onDragStart: (event: ReactDragEvent) => {
 										if (isGroup) return;
 										const payload: DragPayload = inGroup
 											? { kind: "member", groupId: meta?.memberOf ?? "", id }
@@ -604,7 +609,7 @@ export function BackgroundSection(props: BackgroundSectionProps) {
 										setDrag(null);
 										setDropTarget(null);
 									},
-									onDragOver: (event: DragEvent) => {
+									onDragOver: (event: ReactDragEvent) => {
 										if (!hasDshbgPayload(event)) return;
 										// Never allow dropping a row onto itself (best-effort:
 										// dataTransfer cannot be read during dragover in
@@ -617,7 +622,7 @@ export function BackgroundSection(props: BackgroundSectionProps) {
 									// No onDragLeave: moving between a row and its own
 									// children must not clear the highlighted target, or
 									// a drop released at a child boundary loses the row.
-									onDrop: (event: DragEvent) => {
+									onDrop: (event: ReactDragEvent) => {
 										event.preventDefault();
 										// Keep the container's handleDropOutside from also
 										// running on this bubbled drop.
@@ -632,9 +637,12 @@ export function BackgroundSection(props: BackgroundSectionProps) {
 												checked: checked.includes(id),
 												disabled: inGroup,
 												onChange: () => toggleChecked(id),
-												onClick: (event: MouseEvent) => event.stopPropagation()
+												onClick: (event: ReactMouseEvent) => event.stopPropagation()
 											}),
-											jsx("span", { className: "dshbg-surfaceDot", "data-active": active }),
+											jsx("span", {
+								className: "dshbg-surfaceDot",
+								...(active ? ({ "data-active": "true" } as Record<string, string>) : {})
+							}),
 											jsx("span", { className: "dshbg-surfaceName", title: surfaceLabel(id), children: surfaceLabel(id) }),
 											isGroup ? jsxs("span", {
 												className: "dshbg-chips",
@@ -648,7 +656,7 @@ export function BackgroundSection(props: BackgroundSectionProps) {
 																className: "dshbg-chipX",
 																"aria-label": t("group.removeMember"),
 																title: t("group.removeMember"),
-																onClick: (event: MouseEvent) => {
+																onClick: (event: ReactMouseEvent) => {
 																	event.stopPropagation();
 																	removeMemberFromGroup(id, member);
 																},
@@ -661,7 +669,7 @@ export function BackgroundSection(props: BackgroundSectionProps) {
 														className: "dshbg-chipX dshbg-dissolve",
 														"aria-label": t("group.unmerge"),
 														title: t("group.unmerge"),
-														onClick: (event: MouseEvent) => {
+														onClick: (event: ReactMouseEvent) => {
 															event.stopPropagation();
 															unmerge(id);
 														},
