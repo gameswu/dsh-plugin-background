@@ -2,7 +2,7 @@
 
 DeepSeek Harness Web 界面的背景插件：为对话区、轨迹区、侧边栏、设置页等界面区域设置独立背景，支持图片轮播与静音视频。灵感来自 VSCode 的 [`background`](https://marketplace.visualstudio.com/items?itemName=shalldie.background) 扩展。
 
-> 兼容性：v0.4.0 起要求 **DSH ≥ 0.1.2-alpha.5**（客户端继续使用平台基线模块 `@deepseek-ai/dsh-client-store` 与 `@deepseek-ai/dsh-client-ui-primitives`，这些基线在 alpha.5 仍然存在）。
+> 兼容性：v0.5.0 起要求 **DSH ≥ 0.1.5-rc.1**（客户端继续使用平台基线模块 `@deepseek-ai/dsh-client-store` 与 `@deepseek-ai/dsh-client-ui-primitives`；0.1.5-rc.1 的平台基线新增 `@deepseek-ai/dsh-client-ui-dockkit`，本插件不导入它）。背景区域仍为对话区、轨迹区、左侧栏与设置面板；0.1.5-rc.1 新增的官方右侧栏没有对应的背景层需求，本兼容版本不为其增加新区域（存在 dsh-plugin-vscode-sidebar 时，其右侧面板与标签页区域照旧可用）。
 
 ## 它能做什么
 
@@ -49,7 +49,7 @@ allowBuilds:
 ## 更新与开发
 
 ```bash
-pnpm install        # 安装依赖（esbuild 为构建依赖；typescript、React 18/@types、alpha.5 client 类型仅开发/typecheck 用）
+pnpm install        # 安装依赖（esbuild 为构建依赖；typescript、React 18/@types、0.1.5-rc.1 client 类型仅开发/typecheck 用）
 pnpm build          # 打包 → lib/client.js
 pnpm typecheck      # 类型检查
 ```
